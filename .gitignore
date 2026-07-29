@@ -32,3 +32,6 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Interviewer-only materials — MUST NOT be pushed to the candidate-facing repo.
+docs/interviewer/
