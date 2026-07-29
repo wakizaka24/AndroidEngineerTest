@@ -3,7 +3,9 @@ package com.example.userdirectory.ui.userlist
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.userdirectory.core.ApiResult
+import com.example.userdirectory.data.local.FavoritesStore
 import com.example.userdirectory.data.repository.UserRepository
+import com.example.userdirectory.domain.model.User
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,12 +17,17 @@ import javax.inject.Inject
 @HiltViewModel
 class UserListViewModel @Inject constructor(
     private val repository: UserRepository,
+    private val favoritesStore: FavoritesStore,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(UserListUiState())
     val uiState: StateFlow<UserListUiState> = _uiState.asStateFlow()
 
+    // Cache of the users fetched from the API, used to apply the search filter.
+    private var allUsers: MutableList<User> = mutableListOf()
+
     init {
+        _uiState.update { it.copy(favoriteIds = favoritesStore.getFavoriteIds()) }
         loadUsers()
     }
 
@@ -28,8 +35,9 @@ class UserListViewModel @Inject constructor(
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
         viewModelScope.launch {
             when (val result = repository.getUsers()) {
-                is ApiResult.Success -> _uiState.update {
-                    it.copy(isLoading = false, users = result.data)
+                is ApiResult.Success -> {
+                    allUsers = result.data.toMutableList()
+                    _uiState.update { it.copy(isLoading = false, users = allUsers) }
                 }
 
                 is ApiResult.Failure -> _uiState.update {
@@ -37,5 +45,15 @@ class UserListViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    fun onQueryChange(query: String) {
+        allUsers.retainAll { it.name.contains(query) }
+        _uiState.update { it.copy(query = query, users = allUsers) }
+    }
+
+    fun toggleFavorite(userId: Int) {
+        favoritesStore.toggle(userId)
+        _uiState.update { it.copy(favoriteIds = favoritesStore.getFavoriteIds()) }
     }
 }
