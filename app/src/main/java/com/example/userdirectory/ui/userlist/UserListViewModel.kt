@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 import javax.inject.Inject
 
 @HiltViewModel
@@ -24,7 +25,8 @@ class UserListViewModel @Inject constructor(
     val uiState: StateFlow<UserListUiState> = _uiState.asStateFlow()
 
     // Cache of the users fetched from the API, used to apply the search filter.
-    private var allUsers: MutableList<User> = mutableListOf()
+    private var allUsers: List<User> = emptyList()
+    private var loadJob: Job? = null
 
     init {
         _uiState.update { it.copy(favoriteIds = favoritesStore.getFavoriteIds()) }
@@ -32,24 +34,24 @@ class UserListViewModel @Inject constructor(
     }
 
     fun loadUsers() {
-        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-        viewModelScope.launch {
+        loadJob?.cancel()
+        _uiState.update { it.copy(isLoading = true, isError = false) }
+        loadJob = viewModelScope.launch {
             when (val result = repository.getUsers()) {
                 is ApiResult.Success -> {
-                    allUsers = result.data.toMutableList()
-                    _uiState.update { it.copy(isLoading = false, users = allUsers) }
+                    allUsers = result.data.toList()
+                    _uiState.update { it.copy(isLoading = false, users = filterUsers(allUsers, it.query)) }
                 }
 
                 is ApiResult.Failure -> _uiState.update {
-                    it.copy(isLoading = false, errorMessage = result.error.message)
+                    it.copy(isLoading = false, isError = true)
                 }
             }
         }
     }
 
     fun onQueryChange(query: String) {
-        allUsers.retainAll { it.name.contains(query) }
-        _uiState.update { it.copy(query = query, users = allUsers) }
+        _uiState.update { it.copy(query = query, users = filterUsers(allUsers, query)) }
     }
 
     fun toggleFavorite(userId: Int) {

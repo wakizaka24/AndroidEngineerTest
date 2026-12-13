@@ -7,5 +7,5 @@ data class UserListUiState(
     val users: List<User> = emptyList(),
     val query: String = "",
     val favoriteIds: Set<Int> = emptySet(),
-    val errorMessage: String? = null,
+    val isError: Boolean = false,
 )

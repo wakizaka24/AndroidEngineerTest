@@ -16,17 +16,18 @@ class FavoritesStore @Inject constructor(
 
     fun getFavoriteIds(): Set<Int> {
         val stored = prefs.getStringSet(KEY_FAVORITES, emptySet()) ?: emptySet()
-        return stored.map { it.toInt() }.toSet()
+        return stored.mapNotNull { it.toIntOrNull() }.toSet()
     }
 
+    @Synchronized
     fun toggle(userId: Int) {
-        val current = prefs.getStringSet(KEY_FAVORITES, mutableSetOf()) ?: mutableSetOf()
+        val current = prefs.getStringSet(KEY_FAVORITES, emptySet()).orEmpty().toMutableSet()
         if (current.contains(userId.toString())) {
             current.remove(userId.toString())
         } else {
             current.add(userId.toString())
         }
-        prefs.edit().putStringSet(KEY_FAVORITES, current).commit()
+        prefs.edit().putStringSet(KEY_FAVORITES, current).apply()
     }
 
     fun isFavorite(userId: Int): Boolean {

@@ -21,6 +21,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -71,13 +72,15 @@ fun UserListScreen(
                 when {
                     uiState.isLoading -> CircularProgressIndicator()
 
-                    uiState.errorMessage != null -> ErrorContent(
-                        message = uiState.errorMessage ?: stringResource(R.string.error_generic),
+                    uiState.isError -> ErrorContent(
+                        message = stringResource(R.string.error_generic),
                         onRetry = viewModel::loadUsers,
                     )
 
+                    uiState.users.isEmpty() -> Text(stringResource(R.string.no_users))
+
                     else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
-                        items(uiState.users) { user ->
+                        items(items = uiState.users, key = { it.id }) { user ->
                             UserRow(
                                 user = user,
                                 isFavorite = uiState.favoriteIds.contains(user.id),
@@ -117,10 +120,10 @@ private fun UserRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        IconButton(onClick = onToggleFavorite) {
+        IconToggleButton(checked = isFavorite, onCheckedChange = { onToggleFavorite() }) {
             Icon(
                 imageVector = if (isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
-                contentDescription = null,
+                contentDescription = stringResource(R.string.favorite),
                 tint = if (isFavorite) Color(0xFFFFC107) else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

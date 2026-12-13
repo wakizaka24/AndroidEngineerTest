@@ -3,4 +3,15 @@
     <string name="user_list_title">Users</string>
     <string name="error_generic">Something went wrong. Please try again.</string>
     <string name="action_retry">Retry</string>
+    <string name="invalid_user_id">Invalid user ID</string>
+    <string name="user_detail_title">User Detail</string>
+    <string name="back">Back</string>
+    <string name="detail_username">Username</string>
+    <string name="detail_email">Email</string>
+    <string name="detail_phone">Phone</string>
+    <string name="detail_website">Website</string>
+    <string name="detail_company">Company</string>
+    <string name="detail_city">City</string>
+    <string name="favorite">Favorite</string>
+    <string name="no_users">No users found</string>
 </resources>
