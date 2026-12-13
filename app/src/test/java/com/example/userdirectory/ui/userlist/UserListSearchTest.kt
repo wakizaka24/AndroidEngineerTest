@@ -1,7 +1,7 @@
 package com.example.userdirectory.ui.userlist
 
 import com.example.userdirectory.domain.model.User
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
@@ -16,15 +16,17 @@ class UserListSearchTest {
     )
 
     @Test
-    fun `search returns matching users`() {
-        val query = "li"
-        val result = sampleUsers().filter { it.name.contains(query) }
-        assertTrue(result.isNotEmpty())
+    fun `search and clear preserve the original list`() {
+        val users = sampleUsers()
+        assertEquals(listOf(1, 3), filterUsers(users, "li").map { it.id })
+        assertEquals(listOf(2), filterUsers(users, "Bob").map { it.id })
+        assertEquals(listOf(1, 2, 3), filterUsers(users, "").map { it.id })
+        assertEquals(listOf(1, 2, 3), users.map { it.id })
     }
 
     @Test
-    fun `search with empty query returns users`() {
-        val result = sampleUsers().filter { it.name.contains("") }
-        assertTrue(result.isNotEmpty())
+    fun `case whitespace and no result`() {
+        assertEquals(listOf(1), filterUsers(sampleUsers(), " ALICE ").map { it.id })
+        assertEquals(emptyList<Int>(), filterUsers(sampleUsers(), "not found").map { it.id })
     }
 }
