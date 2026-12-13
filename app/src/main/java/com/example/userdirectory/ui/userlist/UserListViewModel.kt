@@ -24,7 +24,7 @@ class UserListViewModel @Inject constructor(
     val uiState: StateFlow<UserListUiState> = _uiState.asStateFlow()
 
     // Cache of the users fetched from the API, used to apply the search filter.
-    private var allUsers: MutableList<User> = mutableListOf()
+    private var allUsers: List<User> = emptyList()
 
     init {
         _uiState.update { it.copy(favoriteIds = favoritesStore.getFavoriteIds()) }
@@ -36,7 +36,7 @@ class UserListViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = repository.getUsers()) {
                 is ApiResult.Success -> {
-                    allUsers = result.data.toMutableList()
+                    allUsers = result.data.toList()
                     _uiState.update { it.copy(isLoading = false, users = allUsers) }
                 }
 
@@ -48,8 +48,7 @@ class UserListViewModel @Inject constructor(
     }
 
     fun onQueryChange(query: String) {
-        allUsers.retainAll { it.name.contains(query) }
-        _uiState.update { it.copy(query = query, users = allUsers) }
+        _uiState.update { it.copy(query = query, users = filterUsers(allUsers, query)) }
     }
 
     fun toggleFavorite(userId: Int) {
