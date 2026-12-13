@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 import javax.inject.Inject
 
 @HiltViewModel
@@ -25,6 +26,7 @@ class UserListViewModel @Inject constructor(
 
     // Cache of the users fetched from the API, used to apply the search filter.
     private var allUsers: List<User> = emptyList()
+    private var loadJob: Job? = null
 
     init {
         _uiState.update { it.copy(favoriteIds = favoritesStore.getFavoriteIds()) }
@@ -32,12 +34,13 @@ class UserListViewModel @Inject constructor(
     }
 
     fun loadUsers() {
+        loadJob?.cancel()
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-        viewModelScope.launch {
+        loadJob = viewModelScope.launch {
             when (val result = repository.getUsers()) {
                 is ApiResult.Success -> {
                     allUsers = result.data.toList()
-                    _uiState.update { it.copy(isLoading = false, users = allUsers) }
+                    _uiState.update { it.copy(isLoading = false, users = filterUsers(allUsers, it.query)) }
                 }
 
                 is ApiResult.Failure -> _uiState.update {
