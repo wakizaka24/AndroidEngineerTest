@@ -44,7 +44,7 @@ class UserListViewModel @Inject constructor(
                 }
 
                 is ApiResult.Failure -> _uiState.update {
-                    it.copy(isLoading = false, errorMessage = result.error.message)
+                    it.copy(isLoading = false, errorMessage = "Unable to load users")
                 }
             }
         }
