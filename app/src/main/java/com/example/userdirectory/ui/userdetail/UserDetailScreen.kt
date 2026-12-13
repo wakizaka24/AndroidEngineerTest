@@ -19,6 +19,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
+import androidx.compose.material3.Button
+import androidx.compose.ui.res.stringResource
+import com.example.userdirectory.R
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -51,10 +54,14 @@ fun UserDetailScreen(
                 .padding(padding),
             contentAlignment = Alignment.Center,
         ) {
-            val user = uiState.user
-            when {
-                uiState.isLoading -> CircularProgressIndicator()
-                user != null -> DetailContent(user)
+            when (val state = uiState) {
+                UserDetailUiState.Loading -> CircularProgressIndicator()
+                is UserDetailUiState.Content -> DetailContent(state.user)
+                UserDetailUiState.Error -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(stringResource(R.string.error_generic))
+                    Button(onClick = viewModel::loadUser) { Text(stringResource(R.string.action_retry)) }
+                }
+                UserDetailUiState.InvalidId -> Text(stringResource(R.string.invalid_user_id))
             }
         }
     }

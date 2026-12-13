@@ -17,22 +17,25 @@ class UserDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repository: UserRepository,
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow(UserDetailUiState())
+    private val userId = savedStateHandle.get<Int>("userId")
+    private val _uiState = MutableStateFlow<UserDetailUiState>(UserDetailUiState.Loading)
     val uiState = _uiState.asStateFlow()
-    private val userId: Int = savedStateHandle.get<String>("userId")!!.toInt()
     private var loadJob: Job? = null
 
-    init {
-        loadUser()
-    }
+    init { loadUser() }
 
-    private fun loadUser() {
+    fun loadUser() {
+        val id = userId
+        if (id == null || id <= 0) {
+            _uiState.value = UserDetailUiState.InvalidId
+            return
+        }
         loadJob?.cancel()
-        _uiState.value = _uiState.value.copy(isLoading = true)
+        _uiState.value = UserDetailUiState.Loading
         loadJob = viewModelScope.launch {
-            when (val result = repository.getUser(userId)) {
-                is ApiResult.Success -> _uiState.value = _uiState.value.copy(isLoading = false, user = result.data)
-                is ApiResult.Failure -> Unit
+            _uiState.value = when (val result = repository.getUser(id)) {
+                is ApiResult.Success -> UserDetailUiState.Content(result.data)
+                is ApiResult.Failure -> UserDetailUiState.Error
             }
         }
     }

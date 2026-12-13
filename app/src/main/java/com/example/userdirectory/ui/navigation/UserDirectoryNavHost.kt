@@ -27,7 +27,7 @@ fun UserDirectoryNavHost() {
         }
         composable(
             route = Routes.USER_DETAIL,
-            arguments = listOf(navArgument("userId") { type = NavType.StringType }),
+            arguments = listOf(navArgument("userId") { type = NavType.IntType }),
         ) {
             UserDetailScreen(onBack = { navController.popBackStack() })
         }
