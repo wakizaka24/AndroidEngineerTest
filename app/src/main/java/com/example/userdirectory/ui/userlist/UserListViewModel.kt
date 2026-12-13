@@ -35,7 +35,7 @@ class UserListViewModel @Inject constructor(
 
     fun loadUsers() {
         loadJob?.cancel()
-        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+        _uiState.update { it.copy(isLoading = true, isError = false) }
         loadJob = viewModelScope.launch {
             when (val result = repository.getUsers()) {
                 is ApiResult.Success -> {
@@ -44,7 +44,7 @@ class UserListViewModel @Inject constructor(
                 }
 
                 is ApiResult.Failure -> _uiState.update {
-                    it.copy(isLoading = false, errorMessage = "Unable to load users")
+                    it.copy(isLoading = false, isError = true)
                 }
             }
         }

@@ -72,8 +72,8 @@ fun UserListScreen(
                 when {
                     uiState.isLoading -> CircularProgressIndicator()
 
-                    uiState.errorMessage != null -> ErrorContent(
-                        message = uiState.errorMessage ?: stringResource(R.string.error_generic),
+                    uiState.isError -> ErrorContent(
+                        message = stringResource(R.string.error_generic),
                         onRetry = viewModel::loadUsers,
                     )
 
