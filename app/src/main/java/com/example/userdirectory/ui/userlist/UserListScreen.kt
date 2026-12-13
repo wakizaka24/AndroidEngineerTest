@@ -77,7 +77,7 @@ fun UserListScreen(
                     )
 
                     else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
-                        items(uiState.users) { user ->
+                        items(items = uiState.users, key = { it.id }) { user ->
                             UserRow(
                                 user = user,
                                 isFavorite = uiState.favoriteIds.contains(user.id),
