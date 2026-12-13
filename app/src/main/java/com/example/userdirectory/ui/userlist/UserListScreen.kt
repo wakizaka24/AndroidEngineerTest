@@ -76,6 +76,8 @@ fun UserListScreen(
                         onRetry = viewModel::loadUsers,
                     )
 
+                    uiState.users.isEmpty() -> Text(stringResource(R.string.no_users))
+
                     else -> LazyColumn(modifier = Modifier.fillMaxSize()) {
                         items(items = uiState.users, key = { it.id }) { user ->
                             UserRow(
