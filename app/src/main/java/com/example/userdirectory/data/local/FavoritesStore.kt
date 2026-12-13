@@ -20,7 +20,7 @@ class FavoritesStore @Inject constructor(
     }
 
     fun toggle(userId: Int) {
-        val current = prefs.getStringSet(KEY_FAVORITES, mutableSetOf()) ?: mutableSetOf()
+        val current = prefs.getStringSet(KEY_FAVORITES, emptySet()).orEmpty().toMutableSet()
         if (current.contains(userId.toString())) {
             current.remove(userId.toString())
         } else {
