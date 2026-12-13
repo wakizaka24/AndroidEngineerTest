@@ -2,11 +2,11 @@ package com.example.userdirectory.ui.userdetail
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.userdirectory.core.ApiResult
 import com.example.userdirectory.data.repository.UserRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -18,14 +18,16 @@ class UserDetailViewModel @Inject constructor(
 ) : ViewModel() {
     val uiState = MutableStateFlow(UserDetailUiState())
     private val userId: Int = savedStateHandle.get<String>("userId")!!.toInt()
+    private var loadJob: Job? = null
 
     init {
         loadUser()
     }
 
     private fun loadUser() {
+        loadJob?.cancel()
         uiState.value = uiState.value.copy(isLoading = true)
-        GlobalScope.launch(Dispatchers.IO) {
+        loadJob = viewModelScope.launch {
             when (val result = repository.getUser(userId)) {
                 is ApiResult.Success -> uiState.value = uiState.value.copy(isLoading = false, user = result.data)
                 is ApiResult.Failure -> Unit
