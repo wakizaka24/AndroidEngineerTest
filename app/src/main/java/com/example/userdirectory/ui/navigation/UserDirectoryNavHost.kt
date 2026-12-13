@@ -22,7 +22,7 @@ fun UserDirectoryNavHost() {
     NavHost(navController = navController, startDestination = Routes.USER_LIST) {
         composable(Routes.USER_LIST) {
             UserListScreen(
-                onUserClick = { userId -> navController.navigate(Routes.userDetail(userId)) },
+                onUserClick = { userId -> navController.navigate(Routes.userDetail(userId)) { launchSingleTop = true } },
             )
         }
         composable(
