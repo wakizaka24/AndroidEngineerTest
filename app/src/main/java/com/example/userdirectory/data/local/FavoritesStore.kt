@@ -26,7 +26,7 @@ class FavoritesStore @Inject constructor(
         } else {
             current.add(userId.toString())
         }
-        prefs.edit().putStringSet(KEY_FAVORITES, current).commit()
+        prefs.edit().putStringSet(KEY_FAVORITES, current).apply()
     }
 
     fun isFavorite(userId: Int): Boolean {
